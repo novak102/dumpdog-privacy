@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DumpDog AI — Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25em; }
+  h2 { font-size: 1.25rem; margin: 2.2em 0 .6em; }
+  h3 { font-size: 1.05rem; margin: 1.6em 0 .5em; }
+  p, li { max-width: 68ch; }
+  blockquote { margin: 1.5em 0; padding: .75em 1em; border-left: 3px solid #8884; background: #8881; }
+  blockquote p { margin: .25em 0; }
+  code { font-size: .92em; background: #8882; padding: .1em .3em; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid #8884; margin: 2.5em 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { text-align: left; padding: .5em .6em; border-bottom: 1px solid #8884; vertical-align: top; }
+  a { color: #0a66c2; }
+  @media (prefers-color-scheme: dark) { a { color: #6cb6ff; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="privacy-policy--dumpdog-ai">Privacy policy — DumpDog AI</h1>
+<blockquote>
+<p>Status: <strong>effective 2026-11-30</strong>. Describes the
+behaviour of <code>0.9.0-beta</code>; update it whenever a new outbound
+call or a new stored field is added.</p>
+<p>Plain summary: <strong>nothing leaves your machine unless you
+configure an AI provider and press Analyze.</strong> The plugin has no
+telemetry.</p>
+</blockquote>
+<h2 id="1-who-we-are">1. Who we are</h2>
+<p>DumpDog AI is an IntelliJ IDEA plugin (<code>com.deep.monitor</code>)
+published by DeepCorp. Contact: <a
+href="mailto:miles.li1995@outlook.com"><span>miles.li1995@outlook.com</span></a>.</p>
+<h2 id="2-data-stored-on-your-machine">2. Data stored on your
+machine</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plugin settings (provider, model, URL, retention policy)</td>
+<td>project <code>.idea/deep-monitor.xml</code></td>
+</tr>
+<tr>
+<td>LLM API key</td>
+<td>the IDE credential store (OS keychain); never the project XML</td>
+</tr>
+<tr>
+<td>Incident evidence (thread dumps, JFR summaries, heap dumps, AI
+reports)</td>
+<td><code>.idea/deepmonitor/incidents/</code></td>
+</tr>
+<tr>
+<td>Agent working files for LOCAL mode</td>
+<td><code>~/DeepMonitor_agent_home/&lt;project&gt;_&lt;hash&gt;/</code></td>
+</tr>
+<tr>
+<td>Agent fallback directory</td>
+<td><code>~/.deep-monitor/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Incidents are deleted automatically according to the retention
+settings (default: 7 days / 500 MB). You can delete them at any time
+from the tool window.</p>
+<h2 id="3-data-that-leaves-your-machine">3. Data that leaves your
+machine</h2>
+<h3 id="31-ai-provider--only-when-you-ask-for-an-analysis">3.1 AI
+provider — only when you ask for an analysis</h3>
+<p>When you open an incident and run an analysis, the plugin builds a
+prompt and sends it to the provider <strong>you</strong> configure:</p>
+<ul>
+<li><strong>What is sent</strong>: the incident metadata (rule name,
+severity, description, timestamp) and the text of the collected
+artifacts — typically thread dumps, <code>jcmd</code> output, JFR
+summary reports and selected decompiled source fragments. Each artifact
+is truncated at 12,000 characters. Raw <code>.jfr</code> and heap dump
+binaries are <strong>not</strong> sent.</li>
+<li><strong>When</strong>: only after you press Analyze and review the
+prompt. Nothing is sent in the background when a rule fires.</li>
+<li><strong>To whom</strong>: the HTTPS endpoint in your settings (an
+OpenAI-compatible API or the Gemini API). That provider's own privacy
+policy applies.</li>
+<li><strong>Credentials</strong>: your API key is sent to that endpoint
+only, as an <code>Authorization</code> / <code>x-goog-api-key</code>
+header. It is stored in the OS credential store.</li>
+</ul>
+<p>If no API key is configured, AI analysis is unavailable; every other
+feature keeps working offline.</p>
+<h3 id="32-remote-agent--inside-your-own-network">3.2 Remote agent —
+inside your own network</h3>
+<p>In REMOTE mode the plugin talks to an agent you deploy. That traffic
+(metrics, artifacts, commands) goes to the host you entered, over plain
+HTTP with a bearer token. It does not pass through us. Treat the agent
+port as an internal service and keep it off the public internet.</p>
+<h3 id="33-no-telemetry">3.3 No telemetry</h3>
+<p>The plugin does not send usage statistics, crash reports or
+identifiers anywhere else. There is no analytics SDK.</p>
+<h2 id="4-sensitive-content-warning">4. Sensitive content warning</h2>
+<p>Diagnostic evidence is a snapshot of a running application and may
+contain personal data or secrets: SQL statements, URLs, tokens in
+headers, environment values, and object contents inside heap dumps.
+<strong>Review what you attach before sending it to a third-party
+model.</strong> Heap dumps in particular can contain credentials in
+clear text.</p>
+<h2 id="5-your-controls">5. Your controls</h2>
+<ul>
+<li>AI analysis is off until you set a provider and an API key.</li>
+<li>You can inspect and edit the generated prompt before it is
+sent.</li>
+<li>You can disable incident retention or shorten it; deleting an
+incident removes its files.</li>
+<li>Removing the plugin leaves the incident directory in place — delete
+it manually if needed.</li>
+</ul>
+<h2 id="6-changes">6. Changes</h2>
+<p>Material changes to this policy will be listed in the plugin's change
+notes. The current version is the one shipped with the plugin build you
+are running.</p>
+</main>
+</body>
+</html>
